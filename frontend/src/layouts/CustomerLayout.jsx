@@ -8,9 +8,7 @@ export function CustomerLayout({ children, shopCode, shopName }) {
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-1 overflow-hidden">
-              <img src="/logo.png" alt="PrintEase" className="w-full h-full object-contain" />
-            </div>
+            <img src="/logo.png" alt="PrintEase" className="h-10 w-auto object-contain shrink-0" />
             <div>
               <div className="font-bold text-dark leading-tight text-sm sm:text-base">
                 {shopName || 'PrintEase'}
