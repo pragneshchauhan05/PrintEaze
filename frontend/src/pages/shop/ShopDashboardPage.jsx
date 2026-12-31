@@ -70,15 +70,25 @@ export function ShopDashboardPage() {
     }
   };
 
+  const [shopCode, setShopCode] = useState('');
+
   const fetchJobs = async () => {
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`${apiBase}/jobs/shop/SHOP001`);
+      const { data: sessionData } = (await supabase?.auth.getSession()) || {};
+      const token = sessionData?.session?.access_token;
+      if (!token) {
+        throw new Error('Please sign in at /shop/login to view your shop queue.');
+      }
+      const res = await fetch(`${apiBase}/jobs/my`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load jobs');
       setJobs(data.jobs || []);
       if (data.shop?.name) setShopName(data.shop.name);
+      if (data.shop?.shop_code) setShopCode(data.shop.shop_code);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -152,7 +162,9 @@ export function ShopDashboardPage() {
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-dark">Incoming Print Queue</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Live jobs from Supabase (SHOP001)</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Live jobs from Supabase{shopCode ? ` (${shopCode})` : ''}
+            </p>
           </div>
           <Button variant="secondary" size="sm" onClick={fetchJobs} disabled={loading}>
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />

@@ -145,6 +145,46 @@ router.post('/', upload.single('file'), async (req, res, next) => {
   }
 });
 
+// GET /api/jobs/my — List jobs for the currently authenticated shop owner's shop
+router.get('/my', requireAuth, async (req, res, next) => {
+  try {
+    if (!isSupabaseConfigured) {
+      return res.status(503).json({ error: 'Database is not configured yet' });
+    }
+
+    let query = supabaseAdmin.from('shops').select('id, shop_code, name');
+    if (req.user.role !== 'SUPER_ADMIN') {
+      query = query.eq('owner_id', req.user.id);
+    }
+
+    const { data: shops, error: shopError } = await query.limit(1);
+    if (shopError || !shops?.length) {
+      return res.status(404).json({ error: 'No shop assigned to this account' });
+    }
+
+    const shop = shops[0];
+    const { data: jobs, error } = await supabaseAdmin
+      .from('print_jobs')
+      .select(`
+        id,
+        job_code,
+        status,
+        created_at,
+        error_message,
+        print_files ( original_name, mime_type, file_size_bytes ),
+        print_settings ( color_mode, paper_size, copies, page_range, print_sides, orientation, pages_per_sheet )
+      `)
+      .eq('shop_id', shop.id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+    return res.json({ shop, jobs: jobs || [] });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/jobs/shop/:shopCode — List jobs with file & settings for a shop (local dev preview)
 router.get('/shop/:shopCode', async (req, res, next) => {
   try {
