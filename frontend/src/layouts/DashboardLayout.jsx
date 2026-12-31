@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Printer, Menu, X, LogOut } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, LogOut } from 'lucide-react';
+import { supabase } from '../services/supabaseClient';
 
 export function DashboardLayout({ title, subtitle, navItems, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await supabase?.auth.signOut();
+    navigate('/');
+  };
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -63,13 +70,14 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
         </nav>
 
         <div className="p-3 border-t border-slate-800">
-          <Link
-            to="/"
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-amberlux/85 hover:bg-amberlux/15 hover:text-amberlux transition-colors"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            <span>Back to Home</span>
-          </Link>
+            <span>Sign Out</span>
+          </button>
         </div>
       </aside>
 
