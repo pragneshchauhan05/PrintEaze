@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import shopsRouter from './routes/shops.js';
 import jobsRouter from './routes/jobs.js';
+import adminRouter from './routes/admin.js';
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/shops', shopsRouter);
 app.use('/api/jobs', jobsRouter);
+app.use('/api/admin', adminRouter);
 
 app.use((err, _req, res, _next) => {
   console.error('[Error]', err.message);
