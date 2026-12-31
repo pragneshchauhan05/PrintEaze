@@ -1,0 +1,230 @@
+import React, { useEffect, useState } from 'react';
+import { Inbox, Clock, Printer, CheckCircle2, XCircle, RefreshCw, Eye, Ban } from 'lucide-react';
+import { DashboardLayout } from '../../layouts/DashboardLayout';
+import { Card } from '../../components/Card';
+import { Badge } from '../../components/Badge';
+import { Button } from '../../components/Button';
+import { shopNavItems } from './shopNav';
+import { supabase } from '../../services/supabaseClient';
+
+const STATUS_BADGE = {
+  PENDING: { variant: 'warning', label: 'Pending' },
+  QUEUED: { variant: 'primary', label: 'Queued' },
+  SUBMITTED_TO_OS: { variant: 'primary', label: 'Submitted' },
+  PRINTING: { variant: 'primary', label: 'Printing' },
+  COMPLETED: { variant: 'success', label: 'Completed' },
+  FAILED: { variant: 'danger', label: 'Failed' },
+  CANCELLED: { variant: 'neutral', label: 'Cancelled' },
+};
+
+export function ShopDashboardPage() {
+  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api';
+  const [jobs, setJobs] = useState([]);
+  const [shopName, setShopName] = useState('Shop Owner');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [actionId, setActionId] = useState(null);
+
+  const handleJobAction = async (jobId, action) => {
+    setActionId(jobId);
+    setError('');
+    try {
+      const { data: sessionData } = (await supabase?.auth.getSession()) || {};
+      const token = sessionData?.session?.access_token;
+      if (!token) {
+        throw new Error('Please sign in at /shop/login to approve or cancel jobs.');
+      }
+      const res = await fetch(`${apiBase}/jobs/${jobId}/${action}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `Could not ${action} job`);
+      await fetchJobs();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const handleViewDocument = async (jobId) => {
+    setActionId(jobId);
+    setError('');
+    try {
+      const res = await fetch(`${apiBase}/jobs/${jobId}/view`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not open document');
+      window.open(data.url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const fetchJobs = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch(`${apiBase}/jobs/shop/SHOP001`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load jobs');
+      setJobs(data.jobs || []);
+      if (data.shop?.name) setShopName(data.shop.name);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
+  const counts = {
+    total: jobs.length,
+    pending: jobs.filter((j) => j.status === 'PENDING').length,
+    printing: jobs.filter((j) => ['QUEUED', 'SUBMITTED_TO_OS', 'PRINTING'].includes(j.status)).length,
+    completed: jobs.filter((j) => j.status === 'COMPLETED').length,
+    failed: jobs.filter((j) => j.status === 'FAILED').length,
+  };
+
+  const STATS = [
+    { label: 'Total Jobs', value: counts.total, icon: Inbox, color: 'text-primary bg-primary-light' },
+    { label: 'Pending', value: counts.pending, icon: Clock, color: 'text-amber-700 bg-amber-50' },
+    { label: 'Printing', value: counts.printing, icon: Printer, color: 'text-blue-700 bg-blue-50' },
+    { label: 'Completed', value: counts.completed, icon: CheckCircle2, color: 'text-success bg-green-50' },
+    { label: 'Failed', value: counts.failed, icon: XCircle, color: 'text-red-600 bg-red-50' },
+  ];
+
+  return (
+    <DashboardLayout title="Print Requests" subtitle={shopName} navItems={shopNavItems}>
+      {/* Stats Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+        {STATS.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Card key={stat.label} className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-slate-500">{stat.label}</span>
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${stat.color}`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="text-2xl font-bold text-dark">{stat.value}</div>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Jobs Table */}
+      <Card className="overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-dark">Incoming Print Queue</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Live jobs from Supabase (SHOP001)</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={fetchJobs} disabled={loading}>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
+
+        {error && (
+          <div className="m-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            {error}
+          </div>
+        )}
+
+        {!loading && jobs.length === 0 ? (
+          <div className="p-10 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <Inbox className="w-6 h-6" />
+            </div>
+            <h3 className="font-semibold text-dark">No print requests yet</h3>
+            <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+              When customers scan your shop QR code and submit a document, it will show up here.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+                <tr>
+                  <th className="px-5 py-3">Job ID</th>
+                  <th className="px-5 py-3">Document</th>
+                  <th className="px-5 py-3">Settings</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">Submitted</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {jobs.map((job) => {
+                  const file = job.print_files;
+                  const s = job.print_settings;
+                  const badge = STATUS_BADGE[job.status] || { variant: 'neutral', label: job.status };
+                  return (
+                    <tr key={job.id} className="hover:bg-slate-50/70">
+                      <td className="px-5 py-3.5 font-mono font-semibold text-dark">{job.job_code}</td>
+                      <td className="px-5 py-3.5 text-dark max-w-[220px] truncate">
+                        {file?.original_name || 'Document'}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-slate-600">
+                        {s
+                          ? `${s.color_mode} • ${s.paper_size} • ${s.copies}x • ${s.print_sides} • ${s.pages_per_sheet}/sheet`
+                          : '—'}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <Badge variant={badge.variant}>{badge.label}</Badge>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-slate-500">
+                        {new Date(job.created_at).toLocaleString()}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={actionId === job.id}
+                            onClick={() => handleViewDocument(job.id)}
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            View
+                          </Button>
+                          {job.status === 'PENDING' && (
+                            <Button
+                              size="sm"
+                              disabled={actionId === job.id}
+                              onClick={() => handleJobAction(job.id, 'print')}
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                              Print
+                            </Button>
+                          )}
+                          {['PENDING', 'QUEUED'].includes(job.status) && (
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              disabled={actionId === job.id}
+                              onClick={() => handleJobAction(job.id, 'cancel')}
+                            >
+                              <Ban className="w-3.5 h-3.5" />
+                              Cancel
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </DashboardLayout>
+  );
+}
