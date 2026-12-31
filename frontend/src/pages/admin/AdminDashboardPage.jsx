@@ -160,7 +160,7 @@ export function AdminDashboardPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+              <thead className="bg-dark text-xs text-white uppercase">
                 <tr>
                   <th className="px-5 py-3">Shop Code</th>
                   <th className="px-5 py-3">Shop Name</th>

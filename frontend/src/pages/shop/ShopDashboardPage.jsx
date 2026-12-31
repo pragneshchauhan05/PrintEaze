@@ -191,7 +191,7 @@ export function ShopDashboardPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+              <thead className="bg-dark text-xs text-white uppercase">
                 <tr>
                   <th className="px-5 py-3">Job ID</th>
                   <th className="px-5 py-3">Document</th>

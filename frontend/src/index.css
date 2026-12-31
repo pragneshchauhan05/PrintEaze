@@ -3,9 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #2563EB;
-  --color-dark: #0F172A;
-  --color-background: #F8FAFC;
+  --color-vanilla: #F5F0E6;
+  --color-navy: #172A45;
+  --color-chili: #E53935;
+  --color-primary: #E53935;
+  --color-primary-hover: #C62828;
+  --color-primary-light: #FDECEA;
+  --color-dark: #172A45;
+  --color-background: #F5F0E6;
   --color-success: #16A34A;
   --color-warning: #F59E0B;
 }

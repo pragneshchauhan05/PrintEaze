@@ -5,12 +5,15 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#2563EB',
-          hover: '#1D4ED8',
-          light: '#EFF6FF',
+          DEFAULT: '#E53935', // Chili Red
+          hover: '#C62828',
+          light: '#FDECEA',
         },
-        dark: '#0F172A',
-        background: '#F8FAFC',
+        dark: '#172A45', // Ink Navy
+        background: '#F5F0E6', // Vanilla Milk
+        vanilla: '#F5F0E6',
+        navy: '#172A45',
+        chili: '#E53935',
         success: '#16A34A',
         warning: '#F59E0B',
       },
