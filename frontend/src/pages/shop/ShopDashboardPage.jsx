@@ -55,7 +55,13 @@ export function ShopDashboardPage() {
       const res = await fetch(`${apiBase}/jobs/${jobId}/view`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not open document');
-      window.open(data.url, '_blank', 'noopener,noreferrer');
+      const link = document.createElement('a');
+      link.href = data.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
     } catch (err) {
       setError(err.message);
     } finally {
