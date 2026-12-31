@@ -22,11 +22,23 @@ export function ShopLoginPage() {
 
     setLoading(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
       if (authError) throw authError;
+
+      const { data: profile, error: profileError } = await supabase
+        .from('users')
+        .select('role, is_active')
+        .eq('id', authData.user.id)
+        .single();
+
+      if (profileError || !profile || !profile.is_active || profile.role !== 'SHOP_OWNER') {
+        await supabase.auth.signOut();
+        throw new Error('Access denied: Please use a Shop Owner account to sign in here.');
+      }
+
       navigate('/shop/dashboard');
     } catch (err) {
       setError(err.message || 'Login failed');
