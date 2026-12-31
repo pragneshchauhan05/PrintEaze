@@ -51,7 +51,9 @@ export function ShopLoginPage() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="max-w-md w-full p-6 sm:p-8">
         <div className="text-center mb-6">
-          <img src="/logo.png" alt="PrintEase" className="h-16 w-auto mx-auto mb-3 object-contain" />
+          <div className="inline-flex items-center justify-center bg-dark rounded-xl px-4 py-1.5 mb-3 shadow-sm">
+            <img src="/logo.png" alt="PrintEase" className="h-14 w-auto object-contain" />
+          </div>
           <h1 className="text-2xl font-bold text-dark">Shop Owner Login</h1>
           <p className="text-sm text-slate-500 mt-1">Sign in to manage incoming print requests</p>
         </div>
