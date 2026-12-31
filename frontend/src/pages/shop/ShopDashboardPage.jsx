@@ -24,6 +24,7 @@ export function ShopDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionId, setActionId] = useState(null);
+  const [filter, setFilter] = useState('TOTAL');
 
   const handleJobAction = async (jobId, action) => {
     setActionId(jobId);
@@ -98,29 +99,50 @@ export function ShopDashboardPage() {
   };
 
   const STATS = [
-    { label: 'Total Jobs', value: counts.total, icon: Inbox, color: 'text-primary bg-primary-light' },
-    { label: 'Pending', value: counts.pending, icon: Clock, color: 'text-amber-700 bg-amber-50' },
-    { label: 'Printing', value: counts.printing, icon: Printer, color: 'text-blue-700 bg-blue-50' },
-    { label: 'Completed', value: counts.completed, icon: CheckCircle2, color: 'text-success bg-green-50' },
-    { label: 'Failed', value: counts.failed, icon: XCircle, color: 'text-red-600 bg-red-50' },
+    { key: 'TOTAL', label: 'Total Jobs', value: counts.total, icon: Inbox, color: 'text-primary bg-primary-light' },
+    { key: 'PENDING', label: 'Pending', value: counts.pending, icon: Clock, color: 'text-amber-700 bg-amber-50' },
+    { key: 'PRINTING', label: 'Printing', value: counts.printing, icon: Printer, color: 'text-blue-700 bg-blue-50' },
+    { key: 'COMPLETED', label: 'Completed', value: counts.completed, icon: CheckCircle2, color: 'text-success bg-green-50' },
+    { key: 'FAILED', label: 'Failed', value: counts.failed, icon: XCircle, color: 'text-red-600 bg-red-50' },
   ];
+
+  const filteredJobs = jobs.filter((job) => {
+    if (filter === 'TOTAL') return true;
+    if (filter === 'PENDING') return job.status === 'PENDING';
+    if (filter === 'PRINTING') return ['QUEUED', 'SUBMITTED_TO_OS', 'PRINTING'].includes(job.status);
+    if (filter === 'COMPLETED') return job.status === 'COMPLETED';
+    if (filter === 'FAILED') return job.status === 'FAILED';
+    return true;
+  });
 
   return (
     <DashboardLayout title="Print Requests" subtitle={shopName} navItems={shopNavItems}>
-      {/* Stats Row */}
+      {/* Clickable Filter Stats Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
         {STATS.map((stat) => {
           const Icon = stat.icon;
+          const active = filter === stat.key;
           return (
-            <Card key={stat.label} className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-slate-500">{stat.label}</span>
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${stat.color}`}>
-                  <Icon className="w-4 h-4" />
+            <button
+              key={stat.key}
+              type="button"
+              onClick={() => setFilter(stat.key)}
+              className="text-left focus:outline-none"
+            >
+              <Card
+                className={`p-4 transition-all cursor-pointer ${
+                  active ? 'ring-2 ring-primary border-primary' : 'hover:border-slate-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-medium text-slate-500">{stat.label}</span>
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${stat.color}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
                 </div>
-              </div>
-              <div className="text-2xl font-bold text-dark">{stat.value}</div>
-            </Card>
+                <div className="text-2xl font-bold text-dark">{stat.value}</div>
+              </Card>
+            </button>
           );
         })}
       </div>
@@ -144,7 +166,7 @@ export function ShopDashboardPage() {
           </div>
         )}
 
-        {!loading && jobs.length === 0 ? (
+        {!loading && filteredJobs.length === 0 ? (
           <div className="p-10 text-center">
             <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
               <Inbox className="w-6 h-6" />
@@ -168,7 +190,7 @@ export function ShopDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {jobs.map((job) => {
+                {filteredJobs.map((job) => {
                   const file = job.print_files;
                   const s = job.print_settings;
                   const badge = STATUS_BADGE[job.status] || { variant: 'neutral', label: job.status };
