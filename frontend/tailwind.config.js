@@ -5,17 +5,16 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#E53935', // Chili Red
-          hover: '#C62828',
-          light: '#FDECEA',
+          DEFAULT: '#342721', // Cocoa Noir
+          hover: '#231A15',
+          light: '#EDE1CE',
         },
-        dark: '#172A45', // Ink Navy
-        background: '#F5F0E6', // Vanilla Milk
-        vanilla: '#F5F0E6',
-        navy: '#172A45',
-        chili: '#E53935',
+        dark: '#342721', // Cocoa Noir
+        background: '#DDC5A3', // Amber Lux
+        amberlux: '#DDC5A3',
+        cocoa: '#342721',
         success: '#16A34A',
-        warning: '#F59E0B',
+        warning: '#B45309',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
