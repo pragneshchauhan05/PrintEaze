@@ -24,8 +24,8 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
       >
         <div className="px-5 py-5 flex items-center justify-between border-b border-slate-800">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center">
-              <Printer className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1 overflow-hidden">
+              <img src="/logo.png" alt="PrintEase" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="font-bold text-white leading-tight">PrintEase</div>
