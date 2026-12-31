@@ -22,11 +22,23 @@ export function AdminLoginPage() {
 
     setLoading(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
       if (authError) throw authError;
+
+      const { data: profile, error: profileError } = await supabase
+        .from('users')
+        .select('role, is_active')
+        .eq('id', authData.user.id)
+        .single();
+
+      if (profileError || !profile || !profile.is_active || profile.role !== 'SUPER_ADMIN') {
+        await supabase.auth.signOut();
+        throw new Error('Access denied: Only Super Admin can log in here.');
+      }
+
       navigate('/admin/dashboard');
     } catch (err) {
       setError(err.message || 'Admin login failed');
