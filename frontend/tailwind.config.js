@@ -4,18 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        white: '#DDC5A3', // Strict 2-color palette: no pure white anywhere
         primary: {
-          DEFAULT: '#342721', // Cocoa Noir
-          hover: '#231A15',
-          light: '#DDC5A3',
+          DEFAULT: '#2563EB',
+          hover: '#1D4ED8',
+          light: '#EFF6FF',
         },
-        dark: '#342721', // Cocoa Noir
-        background: '#DDC5A3', // Amber Lux
-        amberlux: '#DDC5A3',
-        cocoa: '#342721',
-        success: '#342721',
-        warning: '#342721',
+        dark: '#0F172A',
+        background: '#F8FAFC',
+        success: '#16A34A',
+        warning: '#F59E0B',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],

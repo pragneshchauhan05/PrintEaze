@@ -3,25 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --color-amberlux: #DDC5A3;
-  --color-cocoa: #342721;
-  --color-primary: #342721;
-  --color-primary-hover: #231A15;
-  --color-primary-light: #EDE1CE;
-  --color-dark: #342721;
-  --color-background: #DDC5A3;
+  --color-primary: #2563EB;
+  --color-dark: #0F172A;
+  --color-background: #F8FAFC;
   --color-success: #16A34A;
-  --color-warning: #B45309;
+  --color-warning: #F59E0B;
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-dark);
-}
-
-.border-slate-100,
-.border-slate-200,
-.border-slate-300,
-.divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #342721 !important;
 }

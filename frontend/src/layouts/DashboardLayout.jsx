@@ -58,8 +58,8 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-amberlux text-cocoa font-semibold'
-                    : 'text-amberlux/85 hover:bg-amberlux/15 hover:text-amberlux'
+                    ? 'bg-primary text-white'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
