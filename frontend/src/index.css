@@ -18,3 +18,10 @@ body {
   background-color: var(--color-background);
   color: var(--color-dark);
 }
+
+.border-slate-100,
+.border-slate-200,
+.border-slate-300,
+.divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(52, 39, 33, 0.45) !important;
+}
