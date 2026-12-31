@@ -5,11 +5,33 @@ import { DashboardLayout } from '../../layouts/DashboardLayout';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { shopNavItems } from './shopNav';
+import { supabase } from '../../services/supabaseClient';
 
 export function ShopQrPage() {
-  const [shopCode, setShopCode] = useState('SHOP001');
+  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api';
+  const [shopCode, setShopCode] = useState('001');
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadShop = async () => {
+      const { data: sessionData } = (await supabase?.auth.getSession()) || {};
+      const token = sessionData?.session?.access_token;
+      if (!token) return;
+      const res = await fetch(`${apiBase}/jobs/my`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (active && res.ok && data.shop?.shop_code) {
+        setShopCode(data.shop.shop_code);
+      }
+    };
+    loadShop().catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [apiBase]);
 
   const baseUrl = import.meta.env.VITE_APP_URL || window.location.origin;
   const qrTargetUrl = `${baseUrl}/print/${encodeURIComponent(shopCode.trim() || 'SHOP001')}`;
