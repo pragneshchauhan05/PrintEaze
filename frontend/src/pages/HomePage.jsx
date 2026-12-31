@@ -8,7 +8,7 @@ export function HomePage() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
       <div className="max-w-2xl w-full text-center">
-        <img src="/logo.png" alt="PrintEase" className="h-20 w-auto mx-auto mb-4 object-contain" />
+        <img src="/logo.png" alt="PrintEase" className="h-36 sm:h-44 w-auto mx-auto mb-2 object-contain" />
         <h1 className="text-3xl sm:text-4xl font-bold text-dark tracking-tight">
           PrintEase
         </h1>
