@@ -29,7 +29,7 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="px-5 py-5 flex items-center justify-between border-b border-slate-800">
+        <div className="px-5 py-5 flex items-center justify-between border-b border-amberlux/25">
           <Link to="/" className="flex items-center gap-2.5">
             <img src="/logo.png" alt="PrintEase" className="h-10 w-auto object-contain shrink-0" />
             <div>
@@ -69,7 +69,7 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-800">
+        <div className="p-3 border-t border-amberlux/25">
           <button
             type="button"
             onClick={handleLogout}
