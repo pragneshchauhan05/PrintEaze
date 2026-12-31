@@ -140,8 +140,10 @@ export function ShopDashboardPage() {
               className="text-left focus:outline-none"
             >
               <Card
-                className={`p-4 transition-all cursor-pointer ${
-                  active ? 'ring-2 ring-cocoa border-cocoa' : 'hover:border-cocoa hover:shadow-md'
+                className={`p-4 transition-all duration-200 cursor-pointer ${
+                  active
+                    ? 'ring-2 ring-cocoa border-cocoa shadow-md'
+                    : 'hover:-translate-y-0.5 hover:shadow-md hover:border-cocoa hover:ring-1 hover:ring-cocoa'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
