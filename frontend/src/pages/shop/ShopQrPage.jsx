@@ -92,38 +92,15 @@ export function ShopQrPage() {
   return (
     <DashboardLayout title="Shop QR Code" subtitle="Shop Owner" navItems={shopNavItems}>
       <Card className="p-6 max-w-lg mx-auto text-center">
-        <div className="mb-4 text-left">
-          <label className="block text-xs font-medium text-slate-500 mb-1">Shop Code</label>
-          <input
-            type="text"
-            value={shopCode}
-            onChange={(e) => setShopCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''))}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
-        </div>
-
-        <div className="w-56 h-56 rounded-2xl border border-slate-200 bg-white flex items-center justify-center mx-auto mb-5 p-2 shadow-sm">
+        <div className="w-64 h-64 rounded-2xl border border-slate-200 bg-white flex items-center justify-center mx-auto mb-6 p-3 shadow-sm">
           {qrDataUrl ? (
-            <img src={qrDataUrl} alt={`QR Code for ${shopCode}`} className="w-full h-full object-contain" />
+            <img src={qrDataUrl} alt="Shop QR Code" className="w-full h-full object-contain" />
           ) : (
             <span className="text-xs text-slate-400">Generating QR...</span>
           )}
         </div>
 
-        <h2 className="text-lg font-bold text-dark">Customer Print Link</h2>
-        <div className="mt-2 flex items-center gap-2 bg-primary-light px-3 py-2 rounded-lg">
-          <p className="text-xs font-mono text-primary truncate flex-1 text-left">{qrTargetUrl}</p>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="text-primary hover:text-primary-hover shrink-0"
-            aria-label="Copy link"
-          >
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          </button>
-        </div>
-
-        <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button onClick={handleDownload} disabled={!qrDataUrl}>
             <Download className="w-4 h-4" />
             Download QR
