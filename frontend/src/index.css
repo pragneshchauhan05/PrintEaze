@@ -23,5 +23,6 @@ body {
 .border-slate-200,
 .border-slate-300,
 .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(52, 39, 33, 0.45) !important;
+  border-color: #342721 !important;
+  border-width: 2px;
 }
