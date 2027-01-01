@@ -481,7 +481,7 @@ export function CustomerPrintPage() {
                 <FileText className="w-12 h-12 text-primary mx-auto mb-2" />
                 <p className="text-sm font-medium text-dark">{file?.name}</p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Interactive PDF.js & print-ready N-up preview connects in Phase 8.
+                  Document attached and ready to print with your selected settings.
                 </p>
               </div>
             )}
@@ -558,9 +558,6 @@ export function CustomerPrintPage() {
               Print Another Document
             </Button>
           </div>
-          <p className="text-xs text-slate-400 mt-5">
-            Note: UI preview mode — backend job persistence connects in Phase 9.
-          </p>
         </Card>
       )}
     </CustomerLayout>

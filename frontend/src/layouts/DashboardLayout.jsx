@@ -95,8 +95,8 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
             </button>
             <h1 className="text-lg sm:text-xl font-bold text-dark">{title}</h1>
           </div>
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-            Agent Offline (Phase 10)
+          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            PrintEase Live
           </span>
         </header>
 

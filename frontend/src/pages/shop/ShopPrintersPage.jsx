@@ -16,7 +16,9 @@ export function ShopPrintersPage() {
             </div>
             <div>
               <h2 className="font-semibold text-dark text-sm">Windows Print Agent</h2>
-              <p className="text-xs text-slate-500">Not paired yet. Device pairing connects in Phase 10.</p>
+              <p className="text-xs text-slate-500">
+                Install and run the PrintEase Windows Print Agent on your shop PC to enable auto-printing.
+              </p>
             </div>
           </div>
           <Badge variant="warning">Offline</Badge>

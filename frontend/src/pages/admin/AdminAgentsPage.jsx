@@ -13,7 +13,7 @@ export function AdminAgentsPage() {
         </div>
         <h3 className="font-semibold text-dark">No Print Agents connected</h3>
         <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-          Online/offline heartbeats from shop Windows Print Agents will be monitored here starting in Phase 10.
+          Online/offline heartbeats from connected shop Windows Print Agents will appear here.
         </p>
       </Card>
     </DashboardLayout>
