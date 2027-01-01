@@ -91,9 +91,6 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
             </button>
             <h1 className="text-lg sm:text-xl font-bold text-dark">{title}</h1>
           </div>
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#D5F7EA] text-[#0E3B36] border border-[#7FE0C2]">
-            PrintEaze Live
-          </span>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">{children}</main>

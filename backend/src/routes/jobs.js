@@ -179,6 +179,7 @@ router.get('/my', requireAuth, async (req, res, next) => {
       .limit(50);
 
     if (error) throw error;
+    res.set('Cache-Control', 'no-store');
     return res.json({ shop, jobs: jobs || [] });
   } catch (err) {
     next(err);
@@ -219,6 +220,7 @@ router.get('/shop/:shopCode', async (req, res, next) => {
       .limit(50);
 
     if (error) throw error;
+    res.set('Cache-Control', 'no-store');
     return res.json({ shop, jobs: jobs || [] });
   } catch (err) {
     next(err);

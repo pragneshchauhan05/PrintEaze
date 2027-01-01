@@ -169,7 +169,7 @@ export function CustomerPrintPage() {
         throw new Error(data.error || 'Failed to submit print request');
       }
       setSubmittedJob({ jobCode: data.jobCode, trackingToken: data.trackingToken });
-      setStep(4);
+      navigate(`/track/${data.trackingToken}`);
     } catch (err) {
       setSubmitError(err.message);
     } finally {

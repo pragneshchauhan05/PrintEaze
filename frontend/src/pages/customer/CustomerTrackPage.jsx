@@ -86,26 +86,46 @@ export function CustomerTrackPage() {
           {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
         </div>
 
+        {/* Animated Progress Bar */}
+        <div className="mb-6">
+          <div className="h-2 w-full rounded-full bg-[#D5F7EA] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#0E3B36] transition-all duration-700 ease-out"
+              style={{
+                width:
+                  job?.status === 'COMPLETED'
+                    ? '100%'
+                    : `${Math.min(100, Math.max(15, currentIndex * 33 + 15))}%`,
+              }}
+            />
+          </div>
+        </div>
+
         <ol className="space-y-4">
           {TIMELINE.map((item, idx) => {
             const Icon = item.icon;
-            const done = idx < currentIndex;
-            const active = idx === currentIndex && !['FAILED', 'CANCELLED'].includes(job?.status);
+            const isComplete = job?.status === 'COMPLETED' || idx < currentIndex;
+            const active = idx === currentIndex && !['FAILED', 'CANCELLED', 'COMPLETED'].includes(job?.status);
             return (
-              <li key={item.key} className="flex items-start gap-3">
+              <li
+                key={item.key}
+                className={`flex items-start gap-3 transition-all duration-500 ${
+                  isComplete || active ? 'opacity-100 translate-x-0' : 'opacity-60'
+                }`}
+              >
                 <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${
-                    done
-                      ? 'bg-success text-white border-success'
+                  className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-2 transition-all duration-500 ${
+                    isComplete
+                      ? 'bg-[#1F9D78] text-white border-[#1F9D78] scale-105 shadow-sm'
                       : active
-                      ? 'bg-primary-light text-primary border-primary'
+                      ? 'bg-[#D5F7EA] text-[#0E3B36] border-[#0E3B36] animate-pulse'
                       : 'bg-slate-50 text-slate-400 border-slate-200'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  {isComplete ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-4 h-4" />}
                 </div>
-                <div>
-                  <p className={`text-sm font-semibold ${done || active ? 'text-dark' : 'text-slate-400'}`}>
+                <div className="pt-1">
+                  <p className={`text-sm font-semibold transition-colors duration-300 ${isComplete || active ? 'text-[#0E3B36]' : 'text-slate-400'}`}>
                     {item.label}
                   </p>
                   <p className="text-xs text-slate-500">{item.desc}</p>
@@ -114,6 +134,12 @@ export function CustomerTrackPage() {
             );
           })}
         </ol>
+
+        {job?.status === 'COMPLETED' && (
+          <div className="mt-5 p-4 rounded-2xl bg-[#7FE0C2]/40 border border-[#32B68E]/40 text-center transition-all duration-500">
+            <p className="text-sm font-bold text-[#0E3B36]">Your print is ready for pickup!</p>
+          </div>
+        )}
 
         <div className="mt-6 pt-5 border-t border-slate-200 flex justify-between items-center">
           <p className="text-xs text-slate-400">Auto-refreshes every 2 seconds.</p>
