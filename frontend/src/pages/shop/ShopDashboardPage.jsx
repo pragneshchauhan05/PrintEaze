@@ -72,8 +72,8 @@ export function ShopDashboardPage() {
 
   const [shopCode, setShopCode] = useState('');
 
-  const fetchJobs = async () => {
-    setLoading(true);
+  const fetchJobs = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const { data: sessionData } = (await supabase?.auth.getSession()) || {};
@@ -90,14 +90,16 @@ export function ShopDashboardPage() {
       if (data.shop?.name) setShopName(data.shop.name);
       if (data.shop?.shop_code) setShopCode(data.shop.shop_code);
     } catch (err) {
-      setError(err.message);
+      if (!silent) setError(err.message);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchJobs();
+    const timer = setInterval(() => fetchJobs(true), 3000);
+    return () => clearInterval(timer);
   }, []);
 
   const counts = {
