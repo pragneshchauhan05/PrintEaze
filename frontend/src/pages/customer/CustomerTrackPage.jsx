@@ -135,21 +135,32 @@ export function CustomerTrackPage() {
           })}
         </ol>
 
-        {job?.status === 'COMPLETED' && (
-          <div className="mt-5 p-4 rounded-2xl bg-[#7FE0C2]/40 border border-[#32B68E]/40 text-center transition-all duration-500">
-            <p className="text-sm font-bold text-[#0E3B36]">Your print is ready for pickup!</p>
+        {job?.status === 'COMPLETED' ? (
+          <div className="mt-6 p-6 rounded-2xl bg-[#D5F7EA] border border-[#32B68E]/40 text-center">
+            <div className="w-16 h-16 rounded-full bg-[#1F9D78] text-white flex items-center justify-center mx-auto mb-3 shadow-md animate-bounce">
+              <CheckCircle2 className="w-9 h-9" />
+            </div>
+            <h2 className="text-xl font-bold text-[#0E3B36]">Completed!</h2>
+            <p className="text-sm text-[#0E3B36]/80 mt-1 mb-5">
+              Thank you for using PrintEaze!
+            </p>
+            <Link to={`/print/${sessionStorage.getItem('printease_last_shop') || ''}`}>
+              <Button size="lg" className="w-full sm:w-auto">
+                <ArrowLeft className="w-4 h-4" />
+                New Print Job
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-6 pt-5 border-t border-slate-200 flex justify-end">
+            <Link to={`/print/${sessionStorage.getItem('printease_last_shop') || ''}`}>
+              <Button variant="secondary" size="sm">
+                <ArrowLeft className="w-4 h-4" />
+                New Print Job
+              </Button>
+            </Link>
           </div>
         )}
-
-        <div className="mt-6 pt-5 border-t border-slate-200 flex justify-between items-center">
-          <p className="text-xs text-slate-400">Auto-refreshes every 2 seconds.</p>
-          <Link to={`/print/${sessionStorage.getItem('printease_last_shop') || ''}`}>
-            <Button variant="secondary" size="sm">
-              <ArrowLeft className="w-4 h-4" />
-              New Print Job
-            </Button>
-          </Link>
-        </div>
       </Card>
     </CustomerLayout>
   );
