@@ -31,9 +31,9 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
       >
         <div className="px-5 py-5 flex items-center justify-between border-b border-amberlux/25">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="PrintEase" className="h-10 w-auto object-contain shrink-0" />
+            <img src="/logo.png" alt="PrintEaze" className="h-10 w-auto object-contain shrink-0" />
             <div>
-              <div className="font-bold text-white leading-tight">PrintEase</div>
+              <div className="font-bold text-white leading-tight">PrintEaze</div>
               <div className="text-[11px] text-slate-400">{subtitle}</div>
             </div>
           </Link>
@@ -96,7 +96,7 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
             <h1 className="text-lg sm:text-xl font-bold text-dark">{title}</h1>
           </div>
           <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-            PrintEase Live
+            PrintEaze Live
           </span>
         </header>
 

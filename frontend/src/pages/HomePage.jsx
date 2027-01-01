@@ -9,10 +9,10 @@ export function HomePage() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
       <div className="max-w-2xl w-full text-center">
         <div className="inline-flex items-center justify-center bg-dark rounded-2xl px-6 py-2 mb-5 shadow-md">
-          <img src="/logo.png" alt="PrintEase" className="h-28 sm:h-32 w-auto object-contain" />
+          <img src="/logo.png" alt="PrintEaze" className="h-28 sm:h-32 w-auto object-contain" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold text-dark tracking-tight">
-          PrintEase
+          PrintEaze
         </h1>
         <p className="text-slate-600 mt-3 text-base sm:text-lg max-w-lg mx-auto">
           Scan a shop QR code, upload your document, configure print settings, and print instantly — no account required.

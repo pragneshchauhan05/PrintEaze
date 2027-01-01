@@ -17,7 +17,7 @@ export function ShopPrintersPage() {
             <div>
               <h2 className="font-semibold text-dark text-sm">Windows Print Agent</h2>
               <p className="text-xs text-slate-500">
-                Install and run the PrintEase Windows Print Agent on your shop PC to enable auto-printing.
+                Install and run the PrintEaze Windows Print Agent on your shop PC to enable auto-printing.
               </p>
             </div>
           </div>
@@ -30,7 +30,7 @@ export function ShopPrintersPage() {
           </div>
           <h3 className="font-semibold text-dark">No printers connected</h3>
           <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-            Once the PrintEase Electron Print Agent is running on your shop PC, discovered Windows printers will appear here automatically.
+            Once the PrintEaze Electron Print Agent is running on your shop PC, discovered Windows printers will appear here automatically.
           </p>
         </Card>
       </div>

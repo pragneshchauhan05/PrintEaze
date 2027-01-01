@@ -69,7 +69,7 @@ export function ShopQrPage() {
     win.document.write(`
       <!doctype html>
       <html>
-        <head><title>PrintEase QR - ${shopCode}</title></head>
+        <head><title>PrintEaze QR - ${shopCode}</title></head>
         <body style="font-family:system-ui;text-align:center;padding:40px;color:#0F172A;">
           <h1 style="margin:0 0 8px;">Scan to Print</h1>
           <p style="margin:0 0 24px;color:#64748B;">Shop ID: <strong>${shopCode}</strong></p>
