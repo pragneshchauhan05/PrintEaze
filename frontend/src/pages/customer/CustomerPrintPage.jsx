@@ -21,6 +21,7 @@ import { saveDraft, loadDraft, clearDraft } from '../../utils/draftStorage';
 const STEPS = ['Upload', 'Settings', 'Preview', 'Done'];
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 const MAX_SIZE_MB = 50;
+const MAX_FILES = 10;
 
 const DEFAULT_SETTINGS = {
   colorMode: 'BW',
@@ -46,7 +47,8 @@ export function CustomerPrintPage() {
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
+  const file = files[0] || null;
   const [dragActive, setDragActive] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -82,12 +84,13 @@ export function CustomerPrintPage() {
     };
   }, [apiBase, shopCode]);
 
-  // Restore saved file & settings after mobile refresh
+  // Restore saved files & settings after mobile refresh
   useEffect(() => {
     let active = true;
     loadDraft().then((draft) => {
       if (!active || !draft || draft.shopCode !== shopCode) return;
-      if (draft.file) setFile(draft.file);
+      if (Array.isArray(draft.files) && draft.files.length) setFiles(draft.files);
+      else if (draft.file) setFiles([draft.file]);
       if (draft.settings) setSettings((prev) => ({ ...prev, ...draft.settings }));
     });
     return () => {
@@ -95,12 +98,12 @@ export function CustomerPrintPage() {
     };
   }, [shopCode]);
 
-  // Persist file & settings whenever they change
+  // Persist files & settings whenever they change
   useEffect(() => {
-    if (file) {
-      saveDraft({ file, settings, shopCode });
+    if (files.length > 0) {
+      saveDraft({ files, settings, shopCode });
     }
-  }, [file, settings, shopCode]);
+  }, [files, settings, shopCode]);
 
   useEffect(() => {
     if (step !== 4 || !submittedJob?.trackingToken) return;
@@ -115,25 +118,46 @@ export function CustomerPrintPage() {
     return URL.createObjectURL(file);
   }, [file]);
 
-  const handleFileSelect = (selected) => {
+  const handleFilesSelect = (selectedList) => {
     setUploadError('');
-    if (!selected) return;
-    if (!ALLOWED_TYPES.includes(selected.type)) {
-      setUploadError('Unsupported file type. Please upload a PDF, JPG, JPEG, or PNG file.');
-      return;
+    const incoming = Array.from(selectedList || []);
+    if (!incoming.length) return;
+
+    const valid = [];
+    for (const f of incoming) {
+      if (!ALLOWED_TYPES.includes(f.type)) {
+        setUploadError(`Unsupported file "${f.name}". Only PDF, JPG, JPEG, and PNG are allowed.`);
+        return;
+      }
+      if (f.size > MAX_SIZE_MB * 1024 * 1024) {
+        setUploadError(`"${f.name}" exceeds ${MAX_SIZE_MB} MB limit.`);
+        return;
+      }
+      valid.push(f);
     }
-    if (selected.size > MAX_SIZE_MB * 1024 * 1024) {
-      setUploadError(`File exceeds ${MAX_SIZE_MB} MB limit. Please upload a smaller document.`);
-      return;
-    }
-    setFile(selected);
+
+    setFiles((prev) => {
+      const merged = [...prev, ...valid];
+      if (merged.length > MAX_FILES) {
+        setUploadError(`You can upload up to ${MAX_FILES} files at once.`);
+        return prev;
+      }
+      return merged;
+    });
+  };
+
+  const handleRemoveFile = (index) => {
+    setFiles((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      if (next.length === 0) clearDraft();
+      return next;
+    });
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     setDragActive(false);
-    const dropped = e.dataTransfer.files?.[0];
-    handleFileSelect(dropped);
+    handleFilesSelect(e.dataTransfer.files);
   };
 
   const validateSettings = () => {
@@ -157,41 +181,45 @@ export function CustomerPrintPage() {
   };
 
   const handleSubmit = async () => {
-    if (submitting || !file) return;
+    if (submitting || files.length === 0) return;
     setSubmitting(true);
     setSubmitError('');
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('shopCode', shopCode);
-      formData.append(
-        'settings',
-        JSON.stringify({
-          colorMode: settings.colorMode,
-          paperSize: settings.paperSize.toUpperCase(),
-          copies: settings.copies,
-          pageRange: settings.pageRangeType === 'ALL' ? 'ALL' : settings.pageRange.trim(),
-          printSides: settings.printSides,
-          orientation: settings.orientation,
-          pagesPerSheet: settings.pagesPerSheet,
-          scaling: settings.scaling,
-          customScalePct: settings.scaling === 'CUSTOM' ? settings.customScale : undefined,
-        })
-      );
-
-      const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      const res = await fetch(`${apiBase}/jobs`, {
-        method: 'POST',
-        headers: { 'Idempotency-Key': idempotencyKey },
-        body: formData,
+      const settingsPayload = JSON.stringify({
+        colorMode: settings.colorMode,
+        paperSize: settings.paperSize.toUpperCase(),
+        copies: settings.copies,
+        pageRange: settings.pageRangeType === 'ALL' ? 'ALL' : settings.pageRange.trim(),
+        printSides: settings.printSides,
+        orientation: settings.orientation,
+        pagesPerSheet: settings.pagesPerSheet,
+        scaling: settings.scaling,
+        customScalePct: settings.scaling === 'CUSTOM' ? settings.customScale : undefined,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit print request');
+
+      let lastJob = null;
+      for (let i = 0; i < files.length; i++) {
+        const formData = new FormData();
+        formData.append('file', files[i]);
+        formData.append('shopCode', shopCode);
+        formData.append('settings', settingsPayload);
+
+        const idempotencyKey = `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 10)}`;
+        const res = await fetch(`${apiBase}/jobs`, {
+          method: 'POST',
+          headers: { 'Idempotency-Key': idempotencyKey },
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Failed to submit ${files[i].name}`);
+        }
+        lastJob = data;
       }
+
       clearDraft();
-      setSubmittedJob({ jobCode: data.jobCode, trackingToken: data.trackingToken });
-      navigate(`/track/${data.trackingToken}`);
+      setSubmittedJob({ jobCode: lastJob.jobCode, trackingToken: lastJob.trackingToken });
+      navigate(`/track/${lastJob.trackingToken}`);
     } catch (err) {
       setSubmitError(err.message);
     } finally {
@@ -221,7 +249,7 @@ export function CustomerPrintPage() {
           <div className="mb-4">
             <h1 className="text-xl font-bold text-dark">Upload Your Document</h1>
             <p className="text-sm text-slate-500 mt-1">
-              Supports PDF, JPG, JPEG, and PNG up to {MAX_SIZE_MB} MB.
+              Supports PDF, JPG, JPEG, and PNG (up to {MAX_FILES} files, {MAX_SIZE_MB} MB each).
             </p>
           </div>
 
@@ -244,12 +272,16 @@ export function CustomerPrintPage() {
             <p className="text-sm font-medium text-dark">Drag and drop your file here</p>
             <p className="text-xs text-slate-500 mt-1 mb-4">or browse from your device</p>
             <label className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-medium cursor-pointer transition-colors">
-              Choose File
+              Choose Files ({files.length}/{MAX_FILES})
               <input
                 type="file"
+                multiple
                 accept=".pdf,.jpg,.jpeg,.png"
                 className="hidden"
-                onChange={(e) => handleFileSelect(e.target.files?.[0])}
+                onChange={(e) => {
+                  handleFilesSelect(e.target.files);
+                  e.target.value = '';
+                }}
               />
             </label>
           </div>
@@ -261,33 +293,37 @@ export function CustomerPrintPage() {
             </div>
           )}
 
-          {file && (
-            <div className="mt-4 flex items-center justify-between gap-3 p-3.5 rounded-xl bg-primary-light border border-blue-200">
-              <div className="flex items-center gap-3 min-w-0">
-                <FileText className="w-5 h-5 text-primary shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-dark truncate">{file.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {formatFileSize(file.size)} &bull; {file.type === 'application/pdf' ? 'PDF Document' : 'Image File'}
-                  </p>
+          {files.length > 0 && (
+            <div className="mt-4 space-y-2.5">
+              {files.map((f, idx) => (
+                <div
+                  key={`${f.name}-${idx}`}
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-primary-light border border-[#7FE0C2]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <FileText className="w-5 h-5 text-primary shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-dark truncate">{f.name}</p>
+                      <p className="text-xs text-slate-500">
+                        {formatFileSize(f.size)} &bull; {f.type === 'application/pdf' ? 'PDF Document' : 'Image File'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveFile(idx)}
+                    className="p-2 text-slate-500 hover:text-red-600 rounded-lg hover:bg-white transition-colors"
+                    aria-label="Remove file"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setFile(null);
-                  clearDraft();
-                }}
-                className="p-2 text-slate-500 hover:text-red-600 rounded-lg hover:bg-white transition-colors"
-                aria-label="Remove file"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              ))}
             </div>
           )}
 
           <div className="mt-6 flex justify-end">
-            <Button size="lg" disabled={!file} onClick={() => setStep(2)} className="w-full sm:w-auto">
+            <Button size="lg" disabled={files.length === 0} onClick={() => setStep(2)} className="w-full sm:w-auto">
               Continue to Print Settings
               <ArrowRight className="w-4 h-4" />
             </Button>

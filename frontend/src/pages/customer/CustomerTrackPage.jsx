@@ -147,7 +147,7 @@ export function CustomerTrackPage() {
             <Link to={`/print/${sessionStorage.getItem('printease_last_shop') || ''}`}>
               <Button size="lg" className="w-full sm:w-auto">
                 <ArrowLeft className="w-4 h-4" />
-                New Print Job
+                New Print
               </Button>
             </Link>
           </div>
@@ -156,7 +156,7 @@ export function CustomerTrackPage() {
             <Link to={`/print/${sessionStorage.getItem('printease_last_shop') || ''}`}>
               <Button variant="secondary" size="sm">
                 <ArrowLeft className="w-4 h-4" />
-                New Print Job
+                New Print
               </Button>
             </Link>
           </div>
