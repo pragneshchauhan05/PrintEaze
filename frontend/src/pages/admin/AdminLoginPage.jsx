@@ -51,9 +51,7 @@ export function AdminLoginPage() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="max-w-md w-full p-6 sm:p-8">
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center bg-dark rounded-xl px-4 py-1.5 mb-3 shadow-sm">
-            <img src="/logo.png" alt="PrintEaze" className="h-14 w-auto object-contain" />
-          </div>
+          <img src="/logo-wordmark.png" alt="printeaze" className="h-10 w-auto mx-auto mb-4 object-contain" />
           <h1 className="text-2xl font-bold text-dark">Super Admin Login</h1>
           <p className="text-sm text-slate-500 mt-1">Manage shops, owners, and platform status</p>
         </div>

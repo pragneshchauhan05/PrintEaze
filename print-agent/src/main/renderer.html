@@ -3,72 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PrintEase Print Agent</title>
+    <title>PrintEaze Print Agent</title>
     <style>
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        padding: 20px;
-        font-family: system-ui, -apple-system, sans-serif;
-        background: #DDC5A3;
-        color: #342721;
+        padding: 22px;
+        font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+        background: #F4FBF8;
+        color: #0E3B36;
       }
-      h1 { margin: 0 0 4px; font-size: 20px; }
-      p.sub { margin: 0 0 18px; font-size: 12px; opacity: 0.8; }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .brand {
+        position: relative;
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: -0.04em;
+        padding-left: 10px;
+        line-height: 1;
+      }
+      .brand::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -5px;
+        width: 9px;
+        height: 9px;
+        border-left: 3px solid #32B68E;
+        border-bottom: 3px solid #32B68E;
+      }
+      .sub { margin: 0 0 16px; font-size: 12px; color: rgba(14, 59, 54, 0.72); }
       .card {
-        border: 2px solid #342721;
-        border-radius: 14px;
+        background: #FFFFFF;
+        border: 1px solid rgba(14, 59, 54, 0.16);
+        border-radius: 16px;
         padding: 16px;
         margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(14, 59, 54, 0.05);
       }
-      label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+      label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
       input, select {
         width: 100%;
-        padding: 9px 10px;
+        padding: 10px 12px;
         border-radius: 10px;
-        border: 1.5px solid #342721;
-        background: #DDC5A3;
-        color: #342721;
+        border: 1px solid rgba(14, 59, 54, 0.25);
+        background: #F4FBF8;
+        color: #0E3B36;
         font-size: 13px;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
+        outline: none;
       }
-      .row { display: flex; gap: 8px; }
+      input:focus, select:focus {
+        border-color: #0E3B36;
+        box-shadow: 0 0 0 2px rgba(127, 224, 194, 0.55);
+      }
+      .row { display: flex; gap: 10px; }
       button {
         flex: 1;
-        padding: 10px 14px;
+        padding: 11px 14px;
         border-radius: 10px;
-        border: 2px solid #342721;
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
+        transition: background 0.15s ease;
       }
-      button.primary { background: #342721; color: #DDC5A3; }
-      button.secondary { background: #DDC5A3; color: #342721; }
+      button.primary {
+        background: #0E3B36;
+        color: #FFFFFF;
+        border: 1px solid #0E3B36;
+      }
+      button.primary:hover { background: #092824; }
+      button.secondary {
+        background: #FFFFFF;
+        color: #0E3B36;
+        border: 1px solid rgba(14, 59, 54, 0.25);
+      }
+      button.secondary:hover { background: #D5F7EA; }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
       .badge {
         display: inline-block;
-        padding: 3px 10px;
+        padding: 4px 11px;
         border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
-        border: 1.5px solid #342721;
-        margin-bottom: 12px;
+        background: #E2ECE8;
+        color: #0E3B36;
       }
-      .badge.online { background: #342721; color: #DDC5A3; }
+      .badge.online {
+        background: #7FE0C2;
+        color: #0E3B36;
+      }
       #logs {
         font-family: ui-monospace, monospace;
         font-size: 11px;
-        max-height: 170px;
+        max-height: 185px;
         overflow-y: auto;
         white-space: pre-wrap;
-        line-height: 1.5;
+        line-height: 1.55;
+        color: #0E3B36;
+        background: #F4FBF8;
+        border-radius: 10px;
+        padding: 10px;
       }
     </style>
   </head>
   <body>
-    <h1>PrintEase Print Agent</h1>
-    <p class="sub">Connect your shop Windows printer for automatic printing.</p>
-    <div id="statusBadge" class="badge">Disconnected</div>
+    <div class="header">
+      <div class="brand">printeaze</div>
+      <div id="statusBadge" class="badge">Disconnected</div>
+    </div>
+    <p class="sub">Connect your shop Windows printer for automatic silent printing.</p>
 
     <div class="card">
       <label for="shopCode">Shop Code</label>
@@ -78,9 +127,6 @@
       <select id="printerSelect">
         <option value="">Scanning printers...</option>
       </select>
-
-      <label for="apiUrl">Server API URL</label>
-      <input id="apiUrl" type="text" value="https://printeaze.onrender.com/api" />
 
       <div class="row">
         <button id="refreshBtn" class="secondary" type="button">Refresh Printers</button>
@@ -94,9 +140,9 @@
     </div>
 
     <script>
+      const API_BASE_URL = 'https://printeaze.onrender.com/api';
       const shopCodeEl = document.getElementById('shopCode');
       const printerEl = document.getElementById('printerSelect');
-      const apiUrlEl = document.getElementById('apiUrl');
       const refreshBtn = document.getElementById('refreshBtn');
       const connectBtn = document.getElementById('connectBtn');
       const statusBadge = document.getElementById('statusBadge');
@@ -131,12 +177,11 @@
         }
         const shopCode = shopCodeEl.value.trim().toUpperCase();
         const printerName = printerEl.value;
-        const apiBaseUrl = apiUrlEl.value.trim().replace(/\/+$/, '');
         if (!shopCode || !printerName) {
           appendLog('Please enter Shop Code and select a printer.');
           return;
         }
-        await window.printEaseAgent.startAgent({ shopCode, printerName, apiBaseUrl });
+        await window.printEaseAgent.startAgent({ shopCode, printerName, apiBaseUrl: API_BASE_URL });
       });
 
       window.printEaseAgent.onLog(appendLog);

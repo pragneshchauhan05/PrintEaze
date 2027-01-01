@@ -5,17 +5,22 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#2563EB',
-          hover: '#1D4ED8',
-          light: '#EFF6FF',
+          DEFAULT: '#0E3B36', // Deep Forest Teal
+          hover: '#092824',
+          light: '#D5F7EA', // Soft Mint Tint
         },
-        dark: '#0F172A',
-        background: '#F8FAFC',
-        success: '#16A34A',
-        warning: '#F59E0B',
+        mint: {
+          DEFAULT: '#7FE0C2', // Fresh Mint Green
+          soft: '#F4FBF8',
+          deep: '#32B68E',
+        },
+        dark: '#0E3B36', // Deep Forest Teal
+        background: '#F4FBF8', // Clean Mint-Tinted White
+        success: '#1F9D78',
+        warning: '#D97706',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ["'IBM Plex Sans'", 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },

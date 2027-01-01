@@ -3,14 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #2563EB;
-  --color-dark: #0F172A;
-  --color-background: #F8FAFC;
-  --color-success: #16A34A;
-  --color-warning: #F59E0B;
+  --color-primary: #0E3B36;
+  --color-mint: #7FE0C2;
+  --color-dark: #0E3B36;
+  --color-background: #F4FBF8;
+  --color-success: #1F9D78;
+  --color-warning: #D97706;
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-dark);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
 }

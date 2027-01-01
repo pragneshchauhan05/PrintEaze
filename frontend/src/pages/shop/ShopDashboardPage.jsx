@@ -111,11 +111,11 @@ export function ShopDashboardPage() {
   };
 
   const STATS = [
-    { key: 'TOTAL', label: 'Total Jobs', value: counts.total, icon: Inbox, color: 'text-primary bg-primary-light' },
-    { key: 'PENDING', label: 'Pending', value: counts.pending, icon: Clock, color: 'text-amber-700 bg-amber-50' },
-    { key: 'PRINTING', label: 'Printing', value: counts.printing, icon: Printer, color: 'text-blue-700 bg-blue-50' },
-    { key: 'COMPLETED', label: 'Completed', value: counts.completed, icon: CheckCircle2, color: 'text-success bg-green-50' },
-    { key: 'FAILED', label: 'Failed', value: counts.failed, icon: XCircle, color: 'text-red-600 bg-red-50' },
+    { key: 'TOTAL', label: 'Total Jobs', value: counts.total, icon: Inbox, color: 'text-[#0E3B36] bg-[#7FE0C2]/50' },
+    { key: 'PENDING', label: 'Pending', value: counts.pending, icon: Clock, color: 'text-amber-800 bg-amber-100' },
+    { key: 'PRINTING', label: 'Printing', value: counts.printing, icon: Printer, color: 'text-[#0E3B36] bg-[#D5F7EA]' },
+    { key: 'COMPLETED', label: 'Completed', value: counts.completed, icon: CheckCircle2, color: 'text-white bg-[#0E3B36]' },
+    { key: 'FAILED', label: 'Failed', value: counts.failed, icon: XCircle, color: 'text-red-700 bg-red-50' },
   ];
 
   const filteredJobs = jobs.filter((job) => {
@@ -142,10 +142,10 @@ export function ShopDashboardPage() {
               className="text-left focus:outline-none"
             >
               <Card
-                className={`p-4 transition-all duration-200 cursor-pointer ${
+                className={`p-4 transition-all duration-200 cursor-pointer border ${
                   active
-                    ? 'ring-2 ring-cocoa border-cocoa shadow-md'
-                    : 'hover:-translate-y-0.5 hover:shadow-md hover:border-cocoa hover:ring-1 hover:ring-cocoa'
+                    ? 'ring-2 ring-[#0E3B36] border-[#0E3B36] bg-[#D5F7EA]/40 shadow-sm'
+                    : 'border-[#0E3B36]/15 hover:-translate-y-0.5 hover:shadow-md hover:border-[#0E3B36]/40'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -195,7 +195,7 @@ export function ShopDashboardPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-dark text-xs text-white uppercase">
+              <thead className="bg-[#0E3B36] text-xs text-white uppercase">
                 <tr>
                   <th className="px-5 py-3">Job ID</th>
                   <th className="px-5 py-3">Document</th>

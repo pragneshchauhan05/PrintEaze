@@ -25,7 +25,7 @@ export function ShopPrintersPage() {
         </Card>
 
         <Card className="p-10 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#D5F7EA] text-[#0E3B36] flex items-center justify-center mx-auto mb-3">
             <Printer className="w-6 h-6" />
           </div>
           <h3 className="font-semibold text-dark">No printers connected</h3>

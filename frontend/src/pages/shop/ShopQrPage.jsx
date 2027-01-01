@@ -41,7 +41,7 @@ export function ShopQrPage() {
     QRCode.toDataURL(qrTargetUrl, {
       width: 320,
       margin: 2,
-      color: { dark: '#0F172A', light: '#FFFFFF' },
+      color: { dark: '#0E3B36', light: '#FFFFFF' },
     })
       .then((url) => {
         if (active) setQrDataUrl(url);

@@ -25,17 +25,13 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-dark text-white flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-[#0E3B36] text-white flex flex-col transition-transform duration-200 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="px-5 py-5 flex items-center justify-between border-b border-amberlux/25">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="PrintEaze" className="h-10 w-auto object-contain shrink-0" />
-            <div>
-              <div className="font-bold text-white leading-tight">PrintEaze</div>
-              <div className="text-[11px] text-slate-400">{subtitle}</div>
-            </div>
+        <div className="px-5 py-5 flex items-center justify-between border-b border-white/15">
+          <Link to="/" className="flex items-center">
+            <img src="/logo-wordmark-dark.png" alt="printeaze" className="h-9 w-auto object-contain" />
           </Link>
           <button
             type="button"
@@ -56,10 +52,10 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
                 key={item.to}
                 to={item.to}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                   active
-                    ? 'bg-primary text-white'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-[#7FE0C2] text-[#0E3B36]'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -95,7 +91,7 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
             </button>
             <h1 className="text-lg sm:text-xl font-bold text-dark">{title}</h1>
           </div>
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#D5F7EA] text-[#0E3B36] border border-[#7FE0C2]">
             PrintEaze Live
           </span>
         </header>
