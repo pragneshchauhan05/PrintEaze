@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   QrCode,
@@ -38,6 +38,37 @@ const FAQS = [
   },
 ];
 
+function Reveal({ children, className = '', delay = 0 }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`scroll-reveal ${visible ? 'is-visible' : ''} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function HomePage() {
   const [isBw, setIsBw] = useState(false);
   const [isLandscape, setIsLandscape] = useState(false);
@@ -52,7 +83,11 @@ export function HomePage() {
       {/* Navbar */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center">
+          <Link
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center"
+          >
             <img src="/logo-wordmark.png" alt="printeaze" className="h-9 sm:h-10 w-auto object-contain" />
           </Link>
 
@@ -65,17 +100,17 @@ export function HomePage() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              to="/shop/login"
+            <a
+              href="#contact"
               className="hidden sm:inline-flex items-center px-4 py-2 rounded-[10px] border border-[#0E3B36]/25 text-sm font-semibold text-[#0E3B36] hover:bg-[#0E3B36]/5 transition-colors"
             >
-              Shop Login
-            </Link>
+              Contact
+            </a>
             <Link
-              to="/print/002"
+              to="/shop/login"
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[10px] bg-[#0E3B36] text-white text-sm font-semibold hover:bg-[#092824] transition-colors"
             >
-              Start Printing
+              Shop Login
             </Link>
           </div>
         </div>
@@ -94,12 +129,14 @@ export function HomePage() {
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3.5">
-                <Link
-                  to="/shop/login"
+                <a
+                  href="https://wa.me/917990633005?text=I%20want%20to%20try%20PrintEaze"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[10px] bg-[#0E3B36] text-white font-semibold text-[15px] hover:bg-[#092824] transition-colors"
                 >
                   Try it free
-                </Link>
+                </a>
                 <a
                   href="#workflow"
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[10px] border border-[#0E3B36]/40 text-[#0E3B36] font-semibold text-[15px] hover:bg-[#0E3B36]/10 transition-colors"
@@ -183,10 +220,13 @@ export function HomePage() {
 
         {/* Print Showcase Row (Bleedfy "Sell what you print." Style) */}
         <section className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-6 pb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-[52px] font-semibold tracking-[-0.025em] text-[#0E3B36] mb-8">
-            Print anything, in seconds.
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+          <Reveal>
+            <h2 className="text-3xl sm:text-4xl lg:text-[52px] font-semibold tracking-[-0.025em] text-[#0E3B36] mb-8">
+              Print anything, in seconds.
+            </h2>
+          </Reveal>
+          <Reveal delay={100}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
             {[
               {
                 label: 'Resumes',
@@ -282,12 +322,14 @@ export function HomePage() {
                 <div className="mt-3 text-[15px] font-semibold text-[#0E3B36]">{item.label}</div>
               </div>
             ))}
-          </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* Interactive Print Preview Playground (Bleedfy Style) */}
         <section className="max-w-[1400px] mx-auto px-3 sm:px-5 pb-16">
-          <div className="bg-[#D5F7EA] rounded-[28px] px-6 py-12 sm:px-12 sm:py-16">
+          <Reveal>
+            <div className="bg-[#D5F7EA] rounded-[28px] px-6 py-12 sm:px-12 sm:py-16">
             <div className="max-w-2xl mb-10">
               <h2 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold tracking-[-0.02em] text-[#0E3B36]">
                 No more wrong print settings.
@@ -393,21 +435,25 @@ export function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* How It Works */}
         <section id="workflow" className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-          <div className="max-w-2xl">
+          <Reveal>
+            <div className="max-w-2xl">
             <h2 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold leading-tight tracking-[-0.02em]">
               From scan to printed sheet.
             </h2>
             <p className="mt-3 text-base sm:text-lg text-[#0E3B36]/75">
               Three simple steps for customers. One click for shop owners.
             </p>
-          </div>
+            </div>
+          </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Reveal delay={100}>
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
                 icon: QrCode,
@@ -439,21 +485,25 @@ export function HomePage() {
                 </div>
               );
             })}
-          </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* Before vs After — Exact Bleedfy "Sound familiar?" Style */}
         <section id="compare" className="max-w-[1400px] mx-auto px-3 sm:px-5 py-16">
-          <div className="px-2 sm:px-4 mb-10">
+          <Reveal>
+            <div className="px-2 sm:px-4 mb-10">
             <h2 className="text-3xl sm:text-4xl lg:text-[52px] font-semibold tracking-[-0.02em] text-[#0E3B36]">
               Sound familiar?
             </h2>
             <p className="mt-2 text-base sm:text-lg text-[#0E3B36]/75">
               One wrong print request, and the counter line slows down while you ask again.
             </p>
-          </div>
+            </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Reveal delay={100}>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Left: Warm Grey Staggered Chat Card */}
             <div className="rounded-[24px] bg-[#ECEAE2] p-7 sm:p-10">
               <h3 className="text-2xl sm:text-[26px] font-semibold text-[#0E3B36] mb-6">
@@ -501,22 +551,26 @@ export function HomePage() {
                 ))}
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* Dark Job Board Section (#0E3B36) — Creative Bleedfy Kanban Style */}
         <section id="board" className="bg-[#0E3B36] text-white py-20 mt-6 overflow-hidden">
           <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-            <div className="max-w-2xl mb-10 px-1">
+            <Reveal>
+              <div className="max-w-2xl mb-10 px-1">
               <h2 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold leading-[1.08] tracking-[-0.025em]">
                 Every print job,<br />on one board.
               </h2>
               <p className="mt-4 text-white/80 text-base sm:text-lg leading-relaxed max-w-lg">
                 Each QR request becomes its own job, with the customer&apos;s file and settings one click away.
               </p>
-            </div>
+              </div>
+            </Reveal>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <Reveal delay={120}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {/* Column 1: Pending */}
               <div className="rounded-2xl bg-white/[0.06] border border-white/10 p-4">
                 <div className="flex items-center justify-between mb-4 px-1">
@@ -660,16 +714,20 @@ export function HomePage() {
                   </div>
                 </div>
               </div>
-            </div>
+              </div>
+            </Reveal>
           </div>
         </section>
 
         {/* Features */}
         <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
-          <h2 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold tracking-[-0.02em] mb-10">
-            Run the whole shop from one app.
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <Reveal>
+            <h2 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold tracking-[-0.02em] mb-10">
+              Run the whole shop from one app.
+            </h2>
+          </Reveal>
+          <Reveal delay={100}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[
               { icon: Upload, title: 'Smart File Validation', desc: 'Checks actual PDF, JPG, and PNG signatures before accepting any upload.' },
               { icon: Zap, title: 'Auto-Refresh Queue', desc: 'Incoming jobs appear every 3 seconds automatically with filterable status cards.' },
@@ -687,15 +745,19 @@ export function HomePage() {
                 </div>
               );
             })}
-          </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* FAQ */}
         <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-center mb-8">
-            Good to know.
-          </h2>
-          <div className="space-y-3">
+          <Reveal>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-center mb-8">
+              Good to know.
+            </h2>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="space-y-3">
             {FAQS.map((item) => (
               <details
                 key={item.q}
@@ -708,12 +770,14 @@ export function HomePage() {
                 <p className="mt-3 text-sm text-[#0E3B36]/75 leading-relaxed">{item.a}</p>
               </details>
             ))}
-          </div>
+            </div>
+          </Reveal>
         </section>
 
         {/* Final CTA */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-          <div className="bg-[#7FE0C2] rounded-[28px] px-6 py-14 text-center">
+          <Reveal>
+            <div className="bg-[#7FE0C2] rounded-[28px] px-6 py-14 text-center">
             <h2 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold tracking-[-0.02em] text-[#0E3B36]">
               Get your print shop automated.
             </h2>
@@ -729,14 +793,52 @@ export function HomePage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </div>
+            </div>
+          </Reveal>
+        </section>
+        {/* Contact Section */}
+        <section id="contact" className="max-w-[1400px] mx-auto px-4 sm:px-6 pb-20">
+          <Reveal>
+            <div className="rounded-[28px] bg-[#F4FBF8] border border-[#0E3B36]/15 px-6 py-12 sm:px-12 sm:py-14">
+              <div className="max-w-xl mx-auto text-center mb-8">
+                <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-[#0E3B36]">
+                  Contact us.
+                </h2>
+                <p className="mt-3 text-[#0E3B36]/75 text-base leading-relaxed">
+                  Want to set up PrintEaze for your print shop? Reach out and we&apos;ll help you get started in minutes.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                <a
+                  href="https://wa.me/917990633005?text=I%20want%20to%20try%20PrintEaze"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white rounded-2xl border border-[#0E3B36]/15 p-6 hover:border-[#0E3B36] hover:shadow-sm transition-all"
+                >
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[#0E3B36]/60">WhatsApp / Call</div>
+                  <div className="text-base font-semibold text-[#0E3B36] mt-1.5">+91 79906 33005</div>
+                </a>
+                <a
+                  href="mailto:pragneshc517@gmail.com"
+                  className="bg-white rounded-2xl border border-[#0E3B36]/15 p-6 hover:border-[#0E3B36] hover:shadow-sm transition-all"
+                >
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[#0E3B36]/60">Email</div>
+                  <div className="text-base font-semibold text-[#0E3B36] mt-1.5">pragneshc517@gmail.com</div>
+                </a>
+                <div className="bg-white rounded-2xl border border-[#0E3B36]/15 p-6">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[#0E3B36]/60">Support</div>
+                  <div className="text-base font-semibold text-[#0E3B36] mt-1.5">Mon – Sat, 9 AM – 7 PM</div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
         </section>
       </main>
 
       {/* Footer — Giant Bleedfy-Style Wordmark */}
       <footer className="bg-[#0E3B36] text-white pt-16 pb-10 overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-8">
-          <div className="flex flex-wrap items-center gap-x-10 gap-y-4 text-sm text-white/80 pb-8 border-b border-white/15">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm text-white/80 pb-8 border-b border-white/15">
             <a href="#workflow" className="hover:text-white transition-colors">How it works</a>
             <a href="#compare" className="hover:text-white transition-colors">Before &amp; After</a>
             <a href="#board" className="hover:text-white transition-colors">Job board</a>

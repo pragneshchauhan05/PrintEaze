@@ -65,13 +65,13 @@ export function DashboardLayout({ title, subtitle, navItems, children }) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-amberlux/25">
+        <div className="p-4 border-t border-white/15">
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-amberlux/85 hover:bg-amberlux/15 hover:text-amberlux transition-colors"
+            className="group w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white border border-white/25 bg-white/[0.06] hover:bg-red-500/90 hover:border-red-400 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 transition-all duration-200"
           >
-            <LogOut className="w-4 h-4 shrink-0" />
+            <LogOut className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
             <span>Sign Out</span>
           </button>
         </div>
