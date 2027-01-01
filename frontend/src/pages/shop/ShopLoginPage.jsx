@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, AlertCircle, QrCode, Printer, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { Button } from '../../components/Button';
@@ -10,6 +10,28 @@ export function ShopLoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const checkSession = async () => {
+      if (!supabase) return;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const user = sessionData?.session?.user;
+      if (!user) return;
+      const { data: profile } = await supabase
+        .from('users')
+        .select('role, is_active')
+        .eq('id', user.id)
+        .single();
+      if (active && profile?.is_active && profile?.role === 'SHOP_OWNER') {
+        navigate('/shop/dashboard', { replace: true });
+      }
+    };
+    checkSession();
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

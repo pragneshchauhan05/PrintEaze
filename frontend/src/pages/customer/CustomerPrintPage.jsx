@@ -16,6 +16,7 @@ import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { Badge } from '../../components/Badge';
 import { Stepper } from '../../components/Stepper';
+import { saveDraft, loadDraft, clearDraft } from '../../utils/draftStorage';
 
 const STEPS = ['Upload', 'Settings', 'Preview', 'Done'];
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -80,6 +81,26 @@ export function CustomerPrintPage() {
       active = false;
     };
   }, [apiBase, shopCode]);
+
+  // Restore saved file & settings after mobile refresh
+  useEffect(() => {
+    let active = true;
+    loadDraft().then((draft) => {
+      if (!active || !draft || draft.shopCode !== shopCode) return;
+      if (draft.file) setFile(draft.file);
+      if (draft.settings) setSettings((prev) => ({ ...prev, ...draft.settings }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [shopCode]);
+
+  // Persist file & settings whenever they change
+  useEffect(() => {
+    if (file) {
+      saveDraft({ file, settings, shopCode });
+    }
+  }, [file, settings, shopCode]);
 
   useEffect(() => {
     if (step !== 4 || !submittedJob?.trackingToken) return;
@@ -168,6 +189,7 @@ export function CustomerPrintPage() {
       if (!res.ok) {
         throw new Error(data.error || 'Failed to submit print request');
       }
+      clearDraft();
       setSubmittedJob({ jobCode: data.jobCode, trackingToken: data.trackingToken });
       navigate(`/track/${data.trackingToken}`);
     } catch (err) {
@@ -252,7 +274,10 @@ export function CustomerPrintPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setFile(null)}
+                onClick={() => {
+                  setFile(null);
+                  clearDraft();
+                }}
                 className="p-2 text-slate-500 hover:text-red-600 rounded-lg hover:bg-white transition-colors"
                 aria-label="Remove file"
               >
