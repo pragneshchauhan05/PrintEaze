@@ -61,6 +61,9 @@ export function CustomerPrintPage() {
   useEffect(() => {
     let active = true;
     setShopError('');
+    try {
+      sessionStorage.setItem('printease_last_shop', shopCode);
+    } catch {}
     fetch(`${apiBase}/shops/public/${encodeURIComponent(shopCode)}`)
       .then(async (res) => {
         const data = await res.json();
