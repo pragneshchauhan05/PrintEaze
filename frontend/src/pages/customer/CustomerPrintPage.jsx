@@ -19,7 +19,7 @@ import { Stepper } from '../../components/Stepper';
 
 const STEPS = ['Upload', 'Settings', 'Preview', 'Done'];
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const MAX_SIZE_MB = 15;
+const MAX_SIZE_MB = 50;
 
 const DEFAULT_SETTINGS = {
   colorMode: 'BW',
@@ -28,7 +28,7 @@ const DEFAULT_SETTINGS = {
   pageRangeType: 'ALL',
   pageRange: '',
   printSides: 'SINGLE',
-  orientation: 'PORTRAIT',
+  orientation: 'AUTO',
   pagesPerSheet: 1,
   scaling: 'FIT',
   customScale: 100,
@@ -80,6 +80,14 @@ export function CustomerPrintPage() {
       active = false;
     };
   }, [apiBase, shopCode]);
+
+  useEffect(() => {
+    if (step !== 4 || !submittedJob?.trackingToken) return;
+    const timer = setTimeout(() => {
+      navigate(`/track/${submittedJob.trackingToken}`);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [step, submittedJob, navigate]);
 
   const filePreviewUrl = useMemo(() => {
     if (!file) return null;

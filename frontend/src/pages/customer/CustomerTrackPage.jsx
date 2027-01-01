@@ -54,7 +54,7 @@ export function CustomerTrackPage() {
     };
 
     load();
-    const timer = setInterval(load, 5000);
+    const timer = setInterval(load, 2000);
     return () => {
       active = false;
       clearInterval(timer);
@@ -116,7 +116,7 @@ export function CustomerTrackPage() {
         </ol>
 
         <div className="mt-6 pt-5 border-t border-slate-200 flex justify-between items-center">
-          <p className="text-xs text-slate-400">Auto-refreshes every 5 seconds.</p>
+          <p className="text-xs text-slate-400">Auto-refreshes every 2 seconds.</p>
           <Link to={`/print/${sessionStorage.getItem('printease_last_shop') || ''}`}>
             <Button variant="secondary" size="sm">
               <ArrowLeft className="w-4 h-4" />

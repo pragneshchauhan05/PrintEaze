@@ -9,14 +9,18 @@ export function CustomerLayout({ children, shopCode, shopName }) {
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2 shrink-0">
             <img src="/logo-wordmark.png" alt="printeaze" className="h-8 w-auto object-contain shrink-0" />
-            <div>
-              <div className="font-bold text-dark leading-tight text-sm sm:text-base">
-                {shopName || 'PrintEaze'}
+            {(shopName || shopCode) && (
+              <div className="border-l border-[#0E3B36]/20 pl-2.5">
+                {shopName && (
+                  <div className="font-bold text-dark leading-tight text-sm sm:text-base">
+                    {shopName}
+                  </div>
+                )}
+                {shopCode && (
+                  <div className="text-[11px] text-slate-500">Shop ID: {shopCode}</div>
+                )}
               </div>
-              <div className="text-[11px] text-slate-500">
-                {shopCode ? `Shop ID: ${shopCode}` : 'Smart Printing'}
-              </div>
-            </div>
+            )}
           </Link>
           <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-green-50 text-success border border-green-200">
             No Login Required
